@@ -1,29 +1,145 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: `<html class="dark">` drives every `dark:` utility. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --color-brand-orange: #FF6154;
-  --color-brand-hover: #DE4F43;
-  --color-canvas-light: #FBFBFB;
-  --color-surface-light: #FFFFFF;
-  --color-border-light: #E5E7EB;
-  --color-canvas-dark: #0D1117;
-  --color-surface-dark: #161B22;
-  --color-border-dark: #30363D;
+  /* Brand */
+  --color-brand-orange: #ff6154;
+  --color-brand-hover: #de4f43;
+  --color-brand-soft: #fff1f0;
+  --color-brand-ring: rgb(255 97 84 / 0.35);
+
+  /* Neutral canvas */
+  --color-canvas-light: #fbfbfb;
+  --color-surface-light: #ffffff;
+  --color-border-light: #e5e7eb;
+  --color-canvas-dark: #0d1117;
+  --color-surface-dark: #161b22;
+  --color-border-dark: #30363d;
+
+  /* Ink */
+  --color-ink-light: #121826;
+  --color-ink-muted-light: #6b7280;
+  --color-ink-dark: #f0f6fc;
+  --color-ink-muted-dark: #8b949e;
+
+  /* Type */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji",
+    "Segoe UI Emoji", sans-serif;
+
+  /* Elevation + motion */
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-raised: 0 10px 30px -12px rgb(16 24 40 / 0.18);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-sheet-up: sheet-up 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-modal-in: modal-in 160ms ease-out;
+  --animate-fade-in: fade-in 160ms ease-out;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -180% 0;
+  }
+  100% {
+    background-position: 180% 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @layer base {
-  body {
-    background-color: var(--color-canvas-light);
-    color: #121826;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
   }
 
-  @media (prefers-color-scheme: dark) {
-    body {
-      background-color: var(--color-canvas-dark);
-      color: #F0F6FC;
-    }
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-canvas-light);
+    color: var(--color-ink-light);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  html.dark body {
+    background-color: var(--color-canvas-dark);
+    color: var(--color-ink-dark);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-orange);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-orange);
+    color: #ffffff;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Horizontally scrollable pill rows hide their scrollbar but stay keyboard scrollable. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Prevents background scroll while a modal or bottom sheet is open. */
+@utility scroll-locked {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
