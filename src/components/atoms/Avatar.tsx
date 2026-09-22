@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
+import { RemoteImage } from './RemoteImage';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -105,7 +105,7 @@ export function Avatar({
   }
 
   return (
-    <Image
+    <RemoteImage
       src={src}
       alt={name}
       width={pixels}
