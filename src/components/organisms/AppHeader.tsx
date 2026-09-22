@@ -56,21 +56,21 @@ function HeaderSearch(): React.ReactElement {
   );
 }
 
-/** Identical markup with an empty value, so the boundary swap causes no shift. */
+/**
+ * Identical markup with an empty value, so the boundary swap causes no shift.
+ * The shortcut binding is left off so the placeholder field never competes with
+ * the real one for ⌘K.
+ */
 function HeaderSearchFallback(): React.ReactElement {
   return (
     <SearchInput
       value=""
-      onChange={noop}
-      enableShortcut
+      onChange={() => undefined}
+      enableShortcut={false}
       placeholder="Search launches…"
-      className="min-w-0 flex-1"
+      className="min-w-0 flex-1 opacity-70"
     />
   );
-}
-
-function noop(): void {
-  // Placeholder handler for the pre-hydration search field.
 }
 
 export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.ReactElement {

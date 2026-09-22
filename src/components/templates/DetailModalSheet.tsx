@@ -45,6 +45,12 @@ export function DetailModalSheet({
   React.useEffect(() => {
     activeModalLockCount += 1;
     if (activeModalLockCount === 1) {
+      // Compensate for the disappearing scrollbar so locking the body does not
+      // shift the whole page sideways on desktop.
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = `${scrollbarWidth}px`;
+      }
       document.body.style.overflow = 'hidden';
     }
 
@@ -85,6 +91,7 @@ export function DetailModalSheet({
       activeModalLockCount = Math.max(0, activeModalLockCount - 1);
       if (activeModalLockCount === 0) {
         document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
       }
     };
   }, [onClose]);
