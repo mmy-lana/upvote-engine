@@ -64,10 +64,15 @@ export function BottomNav(): React.ReactElement | null {
                 href={tab.href}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={(event) => {
-                  // Hash links must scroll instead of triggering a route change.
+                  // Hash links must scroll smoothly when already on the root path.
                   if (tab.href.includes('#')) {
                     event.preventDefault();
-                    router.push(tab.href);
+                    const targetId = tab.href.split('#')[1];
+                    if (pathname === '/') {
+                      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                      router.push(tab.href);
+                    }
                   }
                 }}
                 className={[

@@ -31,6 +31,7 @@ export function SearchInput({
 }: SearchInputProps): React.ReactElement {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const isFirstRender = React.useRef(true);
+  const debounceTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const onDebouncedChangeRef = React.useRef(onDebouncedChange);
 
   React.useEffect(() => {
@@ -44,11 +45,15 @@ export function SearchInput({
       return undefined;
     }
 
-    const timer = setTimeout(() => {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
       onDebouncedChangeRef.current?.(value);
+      debounceTimerRef.current = null;
     }, debounceMs);
 
-    return () => clearTimeout(timer);
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    };
   }, [value, debounceMs]);
 
   React.useEffect(() => {
@@ -68,6 +73,10 @@ export function SearchInput({
   }, [enableShortcut]);
 
   const handleClear = (): void => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
     onChange('');
     onDebouncedChangeRef.current?.('');
     inputRef.current?.focus();
