@@ -8,7 +8,7 @@ import { Badge } from '@/components/atoms/Badge';
 import { Button } from '@/components/atoms/Button';
 import { Textarea } from '@/components/atoms/Textarea';
 import { formatRelativeTime } from '@/lib/utils/formatting';
-import { COMMENT_BODY_MAX_LENGTH, validateCommentBody } from '@/lib/utils/validators';
+import { COMMENT_BODY_MAX_LENGTH, isValidHttpUrl, validateCommentBody } from '@/lib/utils/validators';
 
 export interface CommentCardProps {
   comment: ThreadedComment;
@@ -46,17 +46,21 @@ export function renderCommentBody(body: string): React.ReactNode[] {
 
     const linkMatch = LINK_PATTERN.exec(token);
     if (linkMatch) {
-      return (
-        <a
-          key={`link-${index}`}
-          href={linkMatch[2]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium text-brand-orange underline decoration-brand-orange/40 underline-offset-2 hover:decoration-brand-orange"
-        >
-          {linkMatch[1]}
-        </a>
-      );
+      const url = linkMatch[2];
+      if (isValidHttpUrl(url)) {
+        return (
+          <a
+            key={`link-${index}`}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-brand-orange underline decoration-brand-orange/40 underline-offset-2 hover:decoration-brand-orange"
+          >
+            {linkMatch[1]}
+          </a>
+        );
+      }
+      return <React.Fragment key={`text-${index}`}>{token}</React.Fragment>;
     }
 
     if (token.startsWith('**') && token.endsWith('**')) {

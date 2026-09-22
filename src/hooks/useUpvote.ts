@@ -119,6 +119,17 @@ export function useUpvote(options: UseUpvoteOptions = {}): UseUpvoteResult {
     (productId: ID): void => {
       if (pendingRef.current.has(productId)) return;
 
+      // Resolve the target before mutating anything: if the product is not in the
+      // active list there is nothing to snapshot, and a rollback would have
+      // rewritten its counter from a fabricated zero.
+      const targetProduct = products.find((product) => product.id === productId);
+      if (!targetProduct) return;
+
+      // Snapshot the counter as it stands before the optimistic write, so a
+      // failed mutation restores an authoritative value instead of subtracting a
+      // relative delta from whatever the counter has become in the meantime.
+      const originalCount = targetProduct.upvoteCount;
+
       const hadUpvoted = upvotedRef.current.has(productId);
       const delta = hadUpvoted ? -1 : 1;
 
@@ -138,12 +149,6 @@ export function useUpvote(options: UseUpvoteOptions = {}): UseUpvoteResult {
             : product,
         ),
       );
-
-      // Snapshot the counter as it stands before the optimistic write, so a
-      // failed mutation restores an authoritative value instead of subtracting a
-      // relative delta from whatever the counter has become in the meantime.
-      const targetProduct = products.find((product) => product.id === productId);
-      const originalCount = targetProduct ? targetProduct.upvoteCount : 0;
 
       void (async () => {
         try {
