@@ -40,10 +40,21 @@ export function createFallbackUser(userId: ID, createdAt?: string): User {
   };
 }
 
-function sortRecursively(nodes: ThreadedComment[], comparator: CommentComparator): void {
+function sortRecursively(
+  nodes: ThreadedComment[],
+  comparator: CommentComparator,
+  visited: Set<ID> = new Set(),
+): void {
   nodes.sort(comparator);
   nodes.forEach((node) => {
-    if (node.replies.length > 0) sortRecursively(node.replies, comparator);
+    if (visited.has(node.id)) {
+      node.replies = [];
+      return;
+    }
+    visited.add(node.id);
+    if (node.replies.length > 0) {
+      sortRecursively(node.replies, comparator, visited);
+    }
   });
 }
 

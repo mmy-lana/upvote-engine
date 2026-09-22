@@ -1075,22 +1075,42 @@ export class AppDatabase {
 
     const db = this.db;
     await new Promise<void>((resolve, reject) => {
+      let isSettled = false;
       let failure: Error | null = null;
       const tx = db.transaction('products', 'readwrite');
       const store = tx.objectStore('products');
 
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(failure ?? asError(tx.error, 'Insert product transaction failed.'));
-      tx.onabort = () => reject(failure ?? asError(tx.error, 'Insert product transaction aborted.'));
+      const rejectOnce = (err: Error) => {
+        if (isSettled) return;
+        isSettled = true;
+        reject(err);
+      };
+
+      const resolveOnce = () => {
+        if (isSettled) return;
+        isSettled = true;
+        resolve();
+      };
+
+      tx.oncomplete = () => resolveOnce();
+      tx.onerror = () => rejectOnce(failure ?? asError(tx.error, 'Insert product transaction failed.'));
+      tx.onabort = () => rejectOnce(failure ?? asError(tx.error, 'Insert product transaction aborted.'));
 
       const lookup = store.index('slug').get(product.slug);
       lookup.onerror = () => {
         failure = asError(lookup.error, 'Unable to check slug availability.');
+        try {
+          tx.abort();
+        } catch {
+          // Already-finished transactions cannot abort; the recorded failure above still rejects.
+        }
       };
       lookup.onsuccess = () => {
         if (lookup.result) {
           failure = new Error(`A product with the slug "${product.slug}" already exists.`);
-          tx.abort();
+          try {
+            tx.abort();
+          } catch {}
           return;
         }
         store.put(product);
@@ -1130,24 +1150,44 @@ export class AppDatabase {
 
     const db = this.db;
     await new Promise<void>((resolve, reject) => {
+      let isSettled = false;
       let failure: Error | null = null;
       const tx = db.transaction(['comments', 'products'], 'readwrite');
       const commentStore = tx.objectStore('comments');
       const productStore = tx.objectStore('products');
 
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(failure ?? asError(tx.error, 'Comment transaction failed.'));
-      tx.onabort = () => reject(failure ?? asError(tx.error, 'Comment transaction aborted.'));
+      const rejectOnce = (err: Error) => {
+        if (isSettled) return;
+        isSettled = true;
+        reject(err);
+      };
+
+      const resolveOnce = () => {
+        if (isSettled) return;
+        isSettled = true;
+        resolve();
+      };
+
+      tx.oncomplete = () => resolveOnce();
+      tx.onerror = () => rejectOnce(failure ?? asError(tx.error, 'Comment transaction failed.'));
+      tx.onabort = () => rejectOnce(failure ?? asError(tx.error, 'Comment transaction aborted.'));
 
       const productRequest = productStore.get(comment.productId);
       productRequest.onerror = () => {
         failure = asError(productRequest.error, 'Unable to read the target product.');
+        try {
+          tx.abort();
+        } catch {
+          // Already-finished transactions cannot abort; the recorded failure above still rejects.
+        }
       };
       productRequest.onsuccess = () => {
         const product = productRequest.result as Product | undefined;
         if (!product) {
           failure = new Error(`Cannot comment on unknown product "${comment.productId}".`);
-          tx.abort();
+          try {
+            tx.abort();
+          } catch {}
           return;
         }
 
@@ -1155,11 +1195,16 @@ export class AppDatabase {
           const parentRequest = commentStore.get(comment.parentId);
           parentRequest.onerror = () => {
             failure = asError(parentRequest.error, 'Unable to read the parent comment.');
+            try {
+              tx.abort();
+            } catch {}
           };
           parentRequest.onsuccess = () => {
             if (!parentRequest.result) {
               failure = new Error(`Cannot reply to unknown comment "${comment.parentId}".`);
-              tx.abort();
+              try {
+                tx.abort();
+              } catch {}
               return;
             }
             commentStore.add(comment);

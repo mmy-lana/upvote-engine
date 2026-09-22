@@ -194,6 +194,8 @@ export function useProductSubmission(
   );
 
   const submit = React.useCallback(async (): Promise<Product | null> => {
+    if (isSubmitting) return null;
+
     setSubmitAttempted(true);
     setSubmitError(null);
 
@@ -230,7 +232,7 @@ export function useProductSubmission(
     } finally {
       setIsSubmitting(false);
     }
-  }, [currentUserId, onSuccess, payload, validation.errors, validation.isValid]);
+  }, [currentUserId, isSubmitting, onSuccess, payload, validation.errors, validation.isValid]);
 
   const reset = React.useCallback((): void => {
     setDraft({ ...EMPTY_DRAFT, makerIds: [currentUserId] });

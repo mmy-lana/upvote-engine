@@ -115,6 +115,7 @@ export function SubmissionForm({
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+    if (submission.isSubmitting) return;
     const product = await submission.submit();
     if (product) setCreated(product);
   };
