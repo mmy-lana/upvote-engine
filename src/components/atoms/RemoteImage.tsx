@@ -52,6 +52,20 @@ export function RemoteImage({
     );
   }
 
+  // Defence in depth: stored URLs are validated on submit, but any legacy or
+  // hand-edited record could still carry a `javascript:`/`data:` scheme.
+  const isSafeProtocol = src.startsWith('/') || src.startsWith('https://');
+
+  if (!isSafeProtocol) {
+    return (
+      <div
+        role="presentation"
+        aria-hidden="true"
+        className={fill ? `absolute inset-0 h-full w-full bg-gray-100 dark:bg-gray-800 ${className}` : className}
+      />
+    );
+  }
+
   return (
     // eslint-disable-next-line @next/next/no-img-element -- user-supplied hosts intentionally bypass the optimizer
     <img
@@ -63,6 +77,7 @@ export function RemoteImage({
       sizes={sizes}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
+      referrerPolicy="no-referrer"
       onError={onError}
       className={fill ? `absolute inset-0 h-full w-full ${className}` : className}
     />

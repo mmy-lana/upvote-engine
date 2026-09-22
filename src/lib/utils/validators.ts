@@ -58,10 +58,27 @@ export function normalizeUrlInput(value: string): string {
   return `https://${trimmed}`;
 }
 
+/**
+ * Loopback, link-local, private-range and cloud-metadata hosts. Submissions are
+ * rendered as clickable links and fetched as images, so a private host would turn
+ * the app into an intranet port scanner for whoever opens the feed.
+ */
+const PRIVATE_IP_PATTERNS = [
+  /^localhost$/i,
+  /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/,
+  /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/,
+  /^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/,
+  /^192\.168\.\d{1,3}\.\d{1,3}$/,
+  /^169\.254\.\d{1,3}\.\d{1,3}$/,
+  /^0\.0\.0\.0$/,
+  /^::1$/,
+  /^fc00:/i,
+  /^fe80:/i,
+];
+
 export function isValidHttpUrl(value: string): boolean {
   const trimmed = value.trim();
-  if (trimmed.length === 0) return false;
-  if (/\s/.test(trimmed)) return false;
+  if (trimmed.length === 0 || /\s/.test(trimmed)) return false;
 
   let parsed: URL;
   try {
@@ -70,10 +87,13 @@ export function isValidHttpUrl(value: string): boolean {
     return false;
   }
 
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  if (parsed.protocol !== 'https:') return false;
   if (parsed.hostname.length === 0) return false;
 
-  return parsed.hostname === 'localhost' || parsed.hostname.includes('.');
+  const isPrivate = PRIVATE_IP_PATTERNS.some((pattern) => pattern.test(parsed.hostname));
+  if (isPrivate) return false;
+
+  return parsed.hostname.includes('.');
 }
 
 /** Keeps only known topic categories, de-duplicated and order-preserving. */

@@ -182,6 +182,12 @@ export class AppDatabase {
 
   private storageListenerAttached = false;
 
+  /**
+   * Set when the localStorage bridge could not persist the session (quota
+   * exhaustion or a restricted profile) so the UI can stop promising durability.
+   */
+  private persistenceErrorMessage: string | null = null;
+
   /** Which persistence engine is currently serving this session. */
   public getEngineKind(): StorageEngineKind {
     return this.engine;
@@ -427,12 +433,37 @@ export class AppDatabase {
         console.warn(
           `[storage] Skipping localStorage backup: payload of ${serialized.length} bytes exceeds the ${MAX_BACKUP_BYTES} byte budget.`,
         );
+        if (this.engine === 'local-fallback') {
+          this.emitPersistenceFailure(
+            'Local storage quota limit reached. Older data may not persist.',
+          );
+        }
         return;
       }
       window.localStorage.setItem(LOCAL_STORAGE_BACKUP_KEY, serialized);
     } catch (error) {
       console.warn('[storage] Unable to write the localStorage backup.', error);
+      if (this.engine === 'local-fallback') {
+        this.emitPersistenceFailure(
+          'Browser storage is full or restricted. Changes will not be saved.',
+        );
+      }
     }
+  }
+
+  /** Latest persistence failure, or `null` when the last backup was written. */
+  public getPersistenceError(): string | null {
+    return this.persistenceErrorMessage;
+  }
+
+  public clearPersistenceError(): void {
+    this.persistenceErrorMessage = null;
+    this.emit();
+  }
+
+  private emitPersistenceFailure(message: string): void {
+    this.persistenceErrorMessage = message;
+    this.emit();
   }
 
   private scheduleBackup(): void {
@@ -697,6 +728,7 @@ export class AppDatabase {
 
     const db = this.db;
     const result = await new Promise<UpvoteMutationResult>((resolve, reject) => {
+      let isSettled = false;
       let failure: Error | null = null;
       let outcome: UpvoteMutationResult | null = null;
 
@@ -704,19 +736,38 @@ export class AppDatabase {
       const upvoteStore = tx.objectStore('upvotes');
       const productStore = tx.objectStore('products');
 
+      const rejectOnce = (err: Error) => {
+        if (isSettled) return;
+        isSettled = true;
+        reject(err);
+      };
+
+      const resolveOnce = (val: UpvoteMutationResult) => {
+        if (isSettled) return;
+        isSettled = true;
+        resolve(val);
+      };
+
       tx.oncomplete = () => {
         if (outcome) {
-          resolve(outcome);
+          resolveOnce(outcome);
           return;
         }
-        reject(failure ?? new Error('Upvote transaction completed without an outcome.'));
+        rejectOnce(failure ?? new Error('Upvote transaction completed without an outcome.'));
       };
-      tx.onerror = () => reject(failure ?? asError(tx.error, 'Upvote transaction failed.'));
-      tx.onabort = () => reject(failure ?? asError(tx.error, 'Upvote transaction aborted.'));
+      tx.onerror = () => rejectOnce(failure ?? asError(tx.error, 'Upvote transaction failed.'));
+      tx.onabort = () => rejectOnce(failure ?? asError(tx.error, 'Upvote transaction aborted.'));
 
       const lookup = upvoteStore.index(UPVOTE_USER_PRODUCT_INDEX).get([userId, productId]);
       lookup.onerror = () => {
         failure = asError(lookup.error, 'Unable to read the existing upvote record.');
+        // Without an explicit abort the transaction would sit idle and the
+        // promise would never settle, wedging every later mutation on this store.
+        try {
+          tx.abort();
+        } catch {
+          // Already finished or aborted: the terminal handler owns the rejection.
+        }
       };
 
       lookup.onsuccess = () => {
@@ -725,13 +776,22 @@ export class AppDatabase {
 
         productRequest.onerror = () => {
           failure = asError(productRequest.error, `Unable to read product "${productId}".`);
+          try {
+            tx.abort();
+          } catch {
+            // Already finished or aborted.
+          }
         };
 
         productRequest.onsuccess = () => {
           const product = productRequest.result as Product | undefined;
           if (!product) {
             failure = new Error(`Cannot upvote unknown product "${productId}".`);
-            tx.abort();
+            try {
+              tx.abort();
+            } catch {
+              // Already finished or aborted.
+            }
             return;
           }
 
@@ -820,6 +880,7 @@ export class AppDatabase {
 
     const db = this.db;
     const result = await new Promise<CommentUpvoteMutationResult>((resolve, reject) => {
+      let isSettled = false;
       let failure: Error | null = null;
       let outcome: CommentUpvoteMutationResult | null = null;
 
@@ -827,17 +888,29 @@ export class AppDatabase {
       const commentUpvoteStore = tx.objectStore('commentUpvotes');
       const commentStore = tx.objectStore('comments');
 
+      const rejectOnce = (err: Error) => {
+        if (isSettled) return;
+        isSettled = true;
+        reject(err);
+      };
+
+      const resolveOnce = (val: CommentUpvoteMutationResult) => {
+        if (isSettled) return;
+        isSettled = true;
+        resolve(val);
+      };
+
       tx.oncomplete = () => {
         if (outcome) {
-          resolve(outcome);
+          resolveOnce(outcome);
           return;
         }
-        reject(failure ?? new Error('Comment upvote transaction completed without an outcome.'));
+        rejectOnce(failure ?? new Error('Comment upvote transaction completed without an outcome.'));
       };
       tx.onerror = () =>
-        reject(failure ?? asError(tx.error, 'Comment upvote transaction failed.'));
+        rejectOnce(failure ?? asError(tx.error, 'Comment upvote transaction failed.'));
       tx.onabort = () =>
-        reject(failure ?? asError(tx.error, 'Comment upvote transaction aborted.'));
+        rejectOnce(failure ?? asError(tx.error, 'Comment upvote transaction aborted.'));
 
       const lookup = commentUpvoteStore
         .index(COMMENT_UPVOTE_USER_COMMENT_INDEX)
@@ -845,6 +918,11 @@ export class AppDatabase {
 
       lookup.onerror = () => {
         failure = asError(lookup.error, 'Unable to read the existing comment upvote record.');
+        try {
+          tx.abort();
+        } catch {
+          // Already finished or aborted.
+        }
       };
 
       lookup.onsuccess = () => {
@@ -853,13 +931,22 @@ export class AppDatabase {
 
         commentRequest.onerror = () => {
           failure = asError(commentRequest.error, `Unable to read comment "${commentId}".`);
+          try {
+            tx.abort();
+          } catch {
+            // Already finished or aborted.
+          }
         };
 
         commentRequest.onsuccess = () => {
           const comment = commentRequest.result as Comment | undefined;
           if (!comment) {
             failure = new Error(`Cannot upvote unknown comment "${commentId}".`);
-            tx.abort();
+            try {
+              tx.abort();
+            } catch {
+              // Already finished or aborted.
+            }
             return;
           }
 
