@@ -56,7 +56,7 @@ export const DEFAULT_FEED_FILTERS: FeedFilterState = {
   searchQuery: '',
 };
 
-function buildComparator(sortBy: SortOption): ProductComparator {
+function buildComparator(sortBy: SortOption, now: number = Date.now()): ProductComparator {
   switch (sortBy) {
     case 'upvotes':
       return (a, b) => b.upvoteCount - a.upvoteCount || b.commentCount - a.commentCount;
@@ -67,7 +67,7 @@ function buildComparator(sortBy: SortOption): ProductComparator {
       return (a, b) => b.commentCount - a.commentCount || b.upvoteCount - a.upvoteCount;
     case 'ranking':
     default:
-      return (a, b) => compareProductsByRank(a, b, DEFAULT_GRAVITY);
+      return (a, b) => compareProductsByRank(a, b, DEFAULT_GRAVITY, now);
   }
 }
 
@@ -114,19 +114,27 @@ export function useProductsFeed({
     return counts;
   }, [inTimeWindow]);
 
+  const freezeTimestamp = React.useMemo(() => Date.now(), [filters.timeWindow, inTimeWindow]);
+
   const rankedProducts = React.useMemo(() => {
-    const filtered = inTimeWindow.filter((product) => {
-      if (filters.selectedTopic !== 'all' && !product.topics.includes(filters.selectedTopic)) {
+    // 1. Assign daily ranks across the full platform cohort prior to topic filtering.
+    const rankedCohort = assignDailyRanks(inTimeWindow, DAILY_AGGREGATE_GRAVITY, freezeTimestamp);
+
+    // 2. Filter the globally ranked cohort by topic and search criteria.
+    const filtered = rankedCohort.filter((product) => {
+      if (
+        filters.selectedTopic !== 'all' &&
+        (!Array.isArray(product.topics) || !product.topics.includes(filters.selectedTopic))
+      ) {
         return false;
       }
       return matchesSearch(product, filters.searchQuery);
     });
 
-    const comparator = buildComparator(filters.sortBy);
-    const ranked = assignDailyRanks(filtered, DAILY_AGGREGATE_GRAVITY);
-
-    return [...ranked].sort(comparator);
-  }, [filters.searchQuery, filters.selectedTopic, filters.sortBy, inTimeWindow]);
+    // 3. Sort using the frozen timestamp to guarantee transitivity and sort stability.
+    const comparator = buildComparator(filters.sortBy, freezeTimestamp);
+    return [...filtered].sort(comparator);
+  }, [filters.searchQuery, filters.selectedTopic, filters.sortBy, freezeTimestamp, inTimeWindow]);
 
   // A new query, filter or sort resets the reveal window.
   React.useEffect(() => {
@@ -139,8 +147,13 @@ export function useProductsFeed({
   );
 
   const groups = React.useMemo(
-    () => bucketProductsByDate(visibleProducts, buildComparator(filters.sortBy)),
-    [filters.sortBy, visibleProducts],
+    () =>
+      bucketProductsByDate(
+        visibleProducts,
+        buildComparator(filters.sortBy, freezeTimestamp),
+        new Date(freezeTimestamp),
+      ),
+    [filters.sortBy, freezeTimestamp, visibleProducts],
   );
 
   const loadMore = React.useCallback((): void => {
