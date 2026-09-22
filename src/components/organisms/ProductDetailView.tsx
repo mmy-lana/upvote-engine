@@ -53,6 +53,14 @@ export function ProductDetailView({
     .map((paragraph) => paragraph.trim())
     .filter((paragraph) => paragraph.length > 0);
 
+  // Re-check the scheme at invocation time: stored records are not re-validated
+  // on read, and `window.open` would happily follow a `javascript:` URL.
+  const handleOpenWebsite = (): void => {
+    if (/^https:\/\//i.test(product.websiteUrl)) {
+      window.open(product.websiteUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   return (
     <article className={['flex flex-col gap-6', className].filter(Boolean).join(' ')}>
       <header className="flex flex-col gap-4">
@@ -120,7 +128,7 @@ export function ProductDetailView({
             variant="primary"
             size="md"
             iconLeft={<ExternalLink aria-hidden="true" className="h-4 w-4" />}
-            onClick={() => window.open(product.websiteUrl, '_blank', 'noopener,noreferrer')}
+            onClick={handleOpenWebsite}
           >
             Visit {formatHostname(product.websiteUrl)}
           </Button>
@@ -234,7 +242,7 @@ export function ProductDetailView({
           size="md"
           className="flex-1 min-w-0 truncate"
           iconLeft={<ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" />}
-          onClick={() => window.open(product.websiteUrl, '_blank', 'noopener,noreferrer')}
+          onClick={handleOpenWebsite}
         >
           <span className="truncate">Visit site</span>
         </Button>
@@ -305,6 +313,32 @@ export function ProductDetailScreen({
       return (
         <div className="py-2">
           <ProductDetailSkeleton />
+        </div>
+      );
+    }
+
+    // A read failure is not the same as a missing launch: surface the storage
+    // error with a retry instead of claiming the record does not exist.
+    if (engine.error) {
+      return (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-6 py-12 text-center dark:border-red-500/40 dark:bg-red-500/10">
+          <PackageOpen aria-hidden="true" className="h-8 w-8 text-red-500" />
+          <div>
+            <h1 className="text-base font-bold text-red-800 dark:text-red-200">
+              Storage error loading launch
+            </h1>
+            <p className="mt-1 text-xs text-red-600 dark:text-red-300">{engine.error}</p>
+          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              engine.clearError();
+              void engine.refresh();
+            }}
+          >
+            Retry connection
+          </Button>
         </div>
       );
     }

@@ -86,9 +86,18 @@ export function TrendingSidebar({
     }
 
     try {
+      // Never write the address in the clear: localStorage is readable by any
+      // script on the origin. The local part is reduced to its first character.
+      const atIndex = trimmed.indexOf('@');
+      const maskedEmail =
+        atIndex > 0 ? `${trimmed[0]}***${trimmed.slice(atIndex)}` : trimmed;
+
       window.localStorage.setItem(
         NEWSLETTER_STORAGE_KEY,
-        JSON.stringify({ email: trimmed, subscribedAt: new Date().toISOString() }),
+        JSON.stringify({
+          token: maskedEmail,
+          subscribedAt: new Date().toISOString(),
+        }),
       );
       setEmailError(null);
       setIsSubscribed(true);
