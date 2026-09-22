@@ -79,7 +79,7 @@ export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.Rea
           size="sm"
           iconLeft={<Plus aria-hidden="true" className="h-4 w-4" />}
           onClick={() => router.push('/submit')}
-          className="shrink-0 max-sm:px-3"
+          className="shrink-0 max-sm:h-11 max-sm:px-3"
         >
           <span className="hidden sm:inline">Submit</span>
           <span className="sr-only sm:hidden">Submit a launch</span>

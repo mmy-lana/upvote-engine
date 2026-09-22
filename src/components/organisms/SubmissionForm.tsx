@@ -303,7 +303,7 @@ export function SubmissionForm({
                 aria-pressed={isSelected}
                 title={topic.description}
                 className={[
-                  'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40',
+                  'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 sm:min-h-[36px] sm:px-3',
                   isSelected
                     ? 'border-brand-orange bg-brand-orange text-white'
                     : 'border-border-light bg-surface-light text-ink-muted-light hover:border-gray-300 hover:text-ink-light dark:border-border-dark dark:text-ink-muted-dark dark:hover:text-ink-dark',

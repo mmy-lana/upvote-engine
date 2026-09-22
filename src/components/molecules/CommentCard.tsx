@@ -192,7 +192,7 @@ export function CommentCard({
                 : `Upvote ${comment.author.name}'s comment`
             }
             className={[
-              'inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold transition-colors duration-150 disabled:opacity-60',
+              'inline-flex h-11 items-center gap-1 rounded-md px-2.5 text-xs font-semibold transition-colors duration-150 disabled:opacity-60 sm:h-8 sm:px-2',
               comment.userHasUpvoted
                 ? 'bg-brand-orange/10 text-brand-orange'
                 : 'text-ink-muted-light hover:bg-gray-100 hover:text-ink-light dark:text-ink-muted-dark dark:hover:bg-gray-800 dark:hover:text-ink-dark',
@@ -206,7 +206,7 @@ export function CommentCard({
             type="button"
             onClick={() => (isReplying ? closeComposer() : openComposer())}
             aria-expanded={isReplying}
-            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-ink-muted-light transition-colors duration-150 hover:bg-gray-100 hover:text-ink-light dark:text-ink-muted-dark dark:hover:bg-gray-800 dark:hover:text-ink-dark"
+            className="inline-flex h-11 items-center gap-1 rounded-md px-2.5 text-xs font-semibold text-ink-muted-light transition-colors duration-150 hover:bg-gray-100 hover:text-ink-light sm:h-8 sm:px-2 dark:text-ink-muted-dark dark:hover:bg-gray-800 dark:hover:text-ink-dark"
           >
             <CornerDownRight aria-hidden="true" className="h-3.5 w-3.5" />
             {isReplying ? 'Cancel' : 'Reply'}
@@ -241,10 +241,10 @@ export function CommentCard({
             </div>
 
             <div className="flex items-center justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={closeComposer} disabled={isSubmitting}>
+              <Button variant="ghost" size="md" onClick={closeComposer} disabled={isSubmitting}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" size="sm" isLoading={isSubmitting}>
+              <Button type="submit" variant="primary" size="md" isLoading={isSubmitting}>
                 Post reply
               </Button>
             </div>

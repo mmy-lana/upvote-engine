@@ -108,7 +108,7 @@ export function DetailModalSheet({
             type="button"
             onClick={onClose}
             aria-label="Close details"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted-light transition-colors duration-150 hover:bg-gray-100 hover:text-ink-light dark:text-ink-muted-dark dark:hover:bg-gray-800 dark:hover:text-ink-dark"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted-light transition-colors duration-150 hover:bg-gray-100 hover:text-ink-light sm:h-9 sm:w-9 dark:text-ink-muted-dark dark:hover:bg-gray-800 dark:hover:text-ink-dark"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>

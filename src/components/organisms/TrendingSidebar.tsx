@@ -245,7 +245,7 @@ export function TrendingSidebar({
               error={emailError}
               size="sm"
             />
-            <Button type="submit" variant="secondary" size="sm" fullWidth>
+            <Button type="submit" variant="secondary" size="md" fullWidth>
               Get the digest
             </Button>
             <p className="text-[11px] text-ink-muted-light dark:text-ink-muted-dark">

@@ -79,7 +79,7 @@ export function ProductFeed({
             <select
               value={feed.filters.sortBy}
               onChange={(event) => feed.setSortBy(event.target.value as SortOption)}
-              className="h-9 rounded-lg border border-border-light bg-surface-light px-2 text-xs font-semibold text-ink-light transition-colors duration-150 hover:border-gray-300 focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/25 focus:outline-none dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark"
+              className="h-11 rounded-lg border border-border-light bg-surface-light px-2 text-xs font-semibold text-ink-light transition-colors duration-150 hover:border-gray-300 focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/25 focus:outline-none sm:h-9 dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -105,7 +105,7 @@ export function ProductFeed({
                 onClick={() => feed.setTimeWindow(window)}
                 aria-pressed={isActive}
                 className={[
-                  'inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40',
+                  'inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 sm:min-h-[36px] sm:px-3',
                   isActive
                     ? 'bg-ink-light text-white dark:bg-ink-dark dark:text-canvas-dark'
                     : 'text-ink-muted-light hover:bg-gray-100 hover:text-ink-light dark:text-ink-muted-dark dark:hover:bg-gray-800 dark:hover:text-ink-dark',

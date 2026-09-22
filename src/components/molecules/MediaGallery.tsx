@@ -159,7 +159,7 @@ export function MediaGallery({
           type="button"
           onClick={() => setIsLightboxOpen(true)}
           aria-label={`Open ${activeMedia.altText} at full size`}
-          className="absolute right-2 bottom-2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-colors duration-150 hover:bg-black/70"
+          className="absolute right-2 bottom-2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-colors duration-150 hover:bg-black/70 sm:h-9 sm:w-9"
         >
           <Maximize2 aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -243,7 +243,7 @@ export function MediaGallery({
                     type="button"
                     onClick={() => goTo(activeIndex - 1)}
                     aria-label="Previous screenshot"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20"
                   >
                     <ChevronLeft aria-hidden="true" className="h-5 w-5" />
                   </button>
@@ -254,7 +254,7 @@ export function MediaGallery({
                     type="button"
                     onClick={() => goTo(activeIndex + 1)}
                     aria-label="Next screenshot"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20"
                   >
                     <ChevronRight aria-hidden="true" className="h-5 w-5" />
                   </button>
@@ -266,7 +266,7 @@ export function MediaGallery({
               type="button"
               onClick={() => setIsLightboxOpen(false)}
               aria-label="Close full-size preview"
-              className="absolute -top-11 right-0 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20"
+              className="absolute -top-12 right-0 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20"
             >
               <X aria-hidden="true" className="h-5 w-5" />
             </button>

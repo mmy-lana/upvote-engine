@@ -193,7 +193,7 @@ export function CommentTree({
           <Button
             type="submit"
             variant="primary"
-            size="sm"
+            size="md"
             isLoading={isPosting || isSubmitting}
             disabled={draft.trim().length === 0}
           >
