@@ -23,7 +23,7 @@ export interface UpvoteButtonProps {
 }
 
 const BASE_STYLES =
-  'group/upvote relative inline-flex select-none items-center justify-center border font-semibold tabular-nums transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:scale-90 disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 focus-visible:ring-offset-1';
+  'group/upvote relative inline-flex select-none touch-manipulation items-center justify-center border font-semibold tabular-nums transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:scale-90 disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 focus-visible:ring-offset-1';
 
 const INACTIVE_STYLES =
   'border-border-light bg-surface-light text-ink-light hover:border-brand-orange hover:text-brand-orange dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:border-brand-orange dark:hover:text-brand-orange';

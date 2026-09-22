@@ -87,9 +87,13 @@ export function SearchInput({
         autoFocus={autoFocus}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Escape' && value.length > 0) {
+          if (event.key === 'Escape') {
             event.stopPropagation();
-            handleClear();
+            if (value.length > 0) {
+              handleClear();
+            } else {
+              inputRef.current?.blur();
+            }
           }
         }}
         placeholder={placeholder}
