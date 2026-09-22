@@ -27,6 +27,7 @@ export function MakerBadge({
   className = '',
 }: MakerBadgeProps): React.ReactElement {
   const [isOpen, setIsOpen] = React.useState(false);
+  const containerRef = React.useRef<HTMLSpanElement | null>(null);
   const popoverId = React.useId();
   const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -56,14 +57,27 @@ export function MakerBadge({
       if (event.key === 'Escape') setIsOpen(false);
     };
 
+    const handleDocumentClick = (event: MouseEvent | TouchEvent): void => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleDocumentClick);
+    document.addEventListener('touchstart', handleDocumentClick);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleDocumentClick);
+      document.removeEventListener('touchstart', handleDocumentClick);
+    };
   }, [isOpen]);
 
   const avatarSize = size === 'sm' ? 'xs' : 'sm';
 
   return (
     <span
+      ref={containerRef}
       className={['relative inline-flex max-w-full', className].filter(Boolean).join(' ')}
       onMouseEnter={withPopover ? open : undefined}
       onMouseLeave={withPopover ? scheduleClose : undefined}

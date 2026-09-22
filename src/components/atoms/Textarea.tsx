@@ -18,8 +18,8 @@ export interface TextareaProps
 }
 
 const SIZE_STYLES: Record<FieldSize, string> = {
-  sm: 'min-h-[72px] text-xs',
-  md: 'min-h-[104px] text-sm',
+  sm: 'min-h-[72px] text-base sm:text-xs',
+  md: 'min-h-[104px] text-base sm:text-sm',
   lg: 'min-h-[136px] text-base',
 };
 

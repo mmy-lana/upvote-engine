@@ -95,7 +95,7 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         enterKeyHint="search"
-        className="h-11 w-full rounded-lg border border-border-light bg-surface-light pr-16 pl-9 text-sm text-ink-light transition-colors duration-150 placeholder:text-gray-400 hover:border-gray-300 focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/25 focus:outline-none dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:placeholder:text-gray-500 dark:hover:border-gray-600 dark:focus:border-brand-orange [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-11 w-full rounded-lg border border-border-light bg-surface-light pr-16 pl-9 text-base sm:text-sm text-ink-light transition-colors duration-150 placeholder:text-gray-400 hover:border-gray-300 focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/25 focus:outline-none dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:placeholder:text-gray-500 dark:hover:border-gray-600 dark:focus:border-brand-orange [&::-webkit-search-cancel-button]:appearance-none"
       />
 
       <div className="absolute right-2 flex items-center gap-1">

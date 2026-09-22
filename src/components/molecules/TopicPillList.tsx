@@ -64,7 +64,7 @@ export function TopicPillList({
       role="group"
       aria-label={ariaLabel}
       className={[
-        'scrollbar-none -mx-1 flex items-center gap-2 overflow-x-auto px-1 py-1',
+        'scrollbar-none -mx-1 flex items-center gap-2 overflow-x-auto px-1 py-1 touch-pan-x',
         className,
       ]
         .filter(Boolean)
