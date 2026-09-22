@@ -433,9 +433,15 @@ export class AppDatabase {
     }
   }
 
-  /** Mirrors every store into `localStorage` so a reload can recover the session. */
+  /**
+   * Mirrors every store into `localStorage` so a reload can recover the session.
+   *
+   * Only the fallback engine needs this: with a working IndexedDB connection the
+   * snapshot would duplicate the whole database into a ~5MB origin quota on the
+   * main thread after every mutation, for no recovery benefit.
+   */
   public async persistBackup(): Promise<void> {
-    if (!isBrowserEnvironment()) return;
+    if (!isBrowserEnvironment() || this.engine !== 'local-fallback') return;
 
     const stores: Partial<Record<StorageStoreName, unknown[]>> = {};
     for (const storeName of STORAGE_STORE_NAMES) {
@@ -522,7 +528,11 @@ export class AppDatabase {
   }
 
   private commitSideEffects(): void {
-    this.scheduleBackup();
+    // IndexedDB commits are already durable; only the fallback engine has to be
+    // mirrored into localStorage.
+    if (this.engine === 'local-fallback') {
+      this.scheduleBackup();
+    }
     this.emit();
   }
 

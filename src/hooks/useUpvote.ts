@@ -139,6 +139,12 @@ export function useUpvote(options: UseUpvoteOptions = {}): UseUpvoteResult {
         ),
       );
 
+      // Snapshot the counter as it stands before the optimistic write, so a
+      // failed mutation restores an authoritative value instead of subtracting a
+      // relative delta from whatever the counter has become in the meantime.
+      const targetProduct = products.find((product) => product.id === productId);
+      const originalCount = targetProduct ? targetProduct.upvoteCount : 0;
+
       void (async () => {
         try {
           // 2. Atomic commit: vote record + counter in one transaction.
@@ -161,7 +167,7 @@ export function useUpvote(options: UseUpvoteOptions = {}): UseUpvoteResult {
         } catch (mutationError) {
           if (!isMountedRef.current) return;
 
-          // 3. Rollback.
+          // 3. Rollback to the pre-mutation snapshot.
           const rolledBackVotes = new Set(upvotedRef.current);
           if (hadUpvoted) rolledBackVotes.add(productId);
           else rolledBackVotes.delete(productId);
@@ -170,7 +176,7 @@ export function useUpvote(options: UseUpvoteOptions = {}): UseUpvoteResult {
           setProducts((previous) =>
             previous.map((product) =>
               product.id === productId
-                ? { ...product, upvoteCount: Math.max(0, product.upvoteCount - delta) }
+                ? { ...product, upvoteCount: originalCount }
                 : product,
             ),
           );
@@ -191,7 +197,10 @@ export function useUpvote(options: UseUpvoteOptions = {}): UseUpvoteResult {
         }
       })();
     },
-    [commitVotedIds, refresh],
+    // `products` is a dependency on purpose: the rollback path reads the
+    // pre-mutation counter from this closure, so a stale snapshot would restore
+    // an outdated count after a failed upvote.
+    [commitVotedIds, products, refresh],
   );
 
   const isPending = React.useCallback(
