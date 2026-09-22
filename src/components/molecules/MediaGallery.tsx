@@ -21,6 +21,7 @@ export function MediaGallery({
   const [failedIds, setFailedIds] = React.useState<ReadonlySet<string>>(new Set());
   const dialogRef = React.useRef<HTMLDivElement | null>(null);
   const touchStartX = React.useRef<number | null>(null);
+  const touchStartY = React.useRef<number | null>(null);
 
   const slideCount = media.length;
   const activeMedia = media[Math.min(activeIndex, Math.max(0, slideCount - 1))];
@@ -76,18 +77,27 @@ export function MediaGallery({
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>): void => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
+    touchStartY.current = event.touches[0]?.clientY ?? null;
   };
 
   const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>): void => {
     const startX = touchStartX.current;
+    const startY = touchStartY.current;
     touchStartX.current = null;
-    if (startX === null) return;
+    touchStartY.current = null;
+    if (startX === null || startY === null) return;
 
     const endX = event.changedTouches[0]?.clientX ?? startX;
-    const delta = endX - startX;
-    if (Math.abs(delta) < 48) return;
+    const endY = event.changedTouches[0]?.clientY ?? startY;
+    const deltaX = endX - startX;
+    const deltaY = endY - startY;
 
-    goTo(delta < 0 ? activeIndex + 1 : activeIndex - 1);
+    // Ignore gestures that are primarily vertical: a thumb scroll that drifts a
+    // little sideways must scroll the page, not advance the carousel.
+    if (Math.abs(deltaY) > Math.abs(deltaX)) return;
+    if (Math.abs(deltaX) < 48) return;
+
+    goTo(deltaX < 0 ? activeIndex + 1 : activeIndex - 1);
   };
 
   return (

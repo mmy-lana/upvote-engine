@@ -30,6 +30,7 @@ import { CURRENT_USER_ID, initialCurrentUser, initialTopics } from './seed-data'
 import { generateUniqueSlug } from '@/lib/algorithms/slug';
 import {
   getFirstErrorMessage,
+  isTopicCategory,
   normalizeTopicSelection,
   normalizeWhitespace,
   validateCollectionName,
@@ -116,8 +117,12 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 }
 
 export async function getProductsByTopic(topic: string): Promise<Product[]> {
+  // Guard the domain before touching storage: an unknown slug would otherwise
+  // fall through to an empty list that is indistinguishable from a real
+  // topic with no launches yet.
+  if (!isTopicCategory(topic)) return [];
   const products = await getProducts();
-  return products.filter((product) => product.topics.includes(topic as Product['topics'][number]));
+  return products.filter((product) => product.topics.includes(topic));
 }
 
 export async function getExistingSlugs(): Promise<Set<string>> {

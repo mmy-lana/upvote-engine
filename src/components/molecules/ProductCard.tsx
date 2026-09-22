@@ -130,9 +130,9 @@ export function ProductCard({
             <Link
               href={`/posts/${product.slug}#comments`}
               aria-label={`${formatCommentCount(product.commentCount)} for ${product.name}`}
-              className="pointer-events-auto relative z-10 inline-flex items-center gap-1 rounded transition-colors duration-150 hover:text-ink-light dark:hover:text-ink-dark"
+              className="pointer-events-auto relative z-10 inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded transition-colors duration-150 hover:text-ink-light sm:min-h-0 sm:min-w-0 dark:hover:text-ink-dark"
             >
-              <MessageSquare aria-hidden="true" className="h-3.5 w-3.5" />
+              <MessageSquare aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               <span className="tabular-nums">{product.commentCount}</span>
             </Link>
 

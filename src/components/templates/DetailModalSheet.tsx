@@ -22,6 +22,13 @@ const FOCUSABLE_SELECTOR = [
 ].join(',');
 
 /**
+ * Number of mounted dialogs holding the scroll lock. Stacked or successively
+ * swapped dialogs share one `body` element, so an unmounting dialog must not
+ * release the lock while another one is still open.
+ */
+let activeModalLockCount = 0;
+
+/**
  * Hybrid detail surface: a centred dialog from the `sm` breakpoint up and a
  * slide-over bottom sheet on phones. Handles scroll locking, initial focus,
  * Escape dismissal and a Tab focus trap.
@@ -36,8 +43,10 @@ export function DetailModalSheet({
   const titleId = React.useId();
 
   React.useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    activeModalLockCount += 1;
+    if (activeModalLockCount === 1) {
+      document.body.style.overflow = 'hidden';
+    }
 
     const panel = panelRef.current;
     const firstFocusable = panel?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
@@ -73,7 +82,10 @@ export function DetailModalSheet({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      activeModalLockCount = Math.max(0, activeModalLockCount - 1);
+      if (activeModalLockCount === 0) {
+        document.body.style.overflow = '';
+      }
     };
   }, [onClose]);
 

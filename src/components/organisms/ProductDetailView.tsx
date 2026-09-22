@@ -209,10 +209,12 @@ export function ProductDetailView({
 
       {discussion}
 
-      {/* Mobile sticky action bar: 44px+ targets, orange upvote CTA. */}
+      {/* Mobile sticky action bar: 44px+ targets, orange upvote CTA. Sits at
+          z-50 so it stays above the sheet backdrop, and every child is allowed
+          to shrink so a 360px viewport never scrolls sideways. */}
       <div
         className={[
-          'fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border-light bg-surface-light/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden dark:border-border-dark dark:bg-surface-dark/95',
+          'fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-border-light bg-surface-light/95 px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden dark:border-border-dark dark:bg-surface-dark/95',
           variant === 'sheet' ? 'sm:hidden' : '',
         ]
           .filter(Boolean)
@@ -224,17 +226,17 @@ export function ProductDetailView({
           isPending={isUpvotePending}
           onUpvote={onUpvote}
           orientation="horizontal"
-          size="lg"
-          className="shrink-0"
+          size="md"
+          className="shrink-0 min-w-[76px]"
         />
         <Button
           variant="secondary"
-          size="lg"
-          className="flex-1"
-          iconLeft={<ExternalLink aria-hidden="true" className="h-4 w-4" />}
+          size="md"
+          className="flex-1 min-w-0 truncate"
+          iconLeft={<ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" />}
           onClick={() => window.open(product.websiteUrl, '_blank', 'noopener,noreferrer')}
         >
-          Visit site
+          <span className="truncate">Visit site</span>
         </Button>
       </div>
     </article>
