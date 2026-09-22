@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import type { Product } from '@/types';
 import { DetailModalSheet } from '@/components/templates/DetailModalSheet';
 import { ProductDetailScreen } from '@/components/organisms/ProductDetailView';
+import { decodeRouteSlug } from '@/lib/algorithms/slug';
 
 /**
  * Intercepting route: opening a product from the feed renders this dialog over
@@ -18,8 +19,10 @@ export default function ProductModalPage(): React.ReactElement {
 
   const slug = React.useMemo(() => {
     const value = params?.slug;
-    if (typeof value === 'string') return value;
-    if (Array.isArray(value)) return value[0] ?? '';
+    // Decode exactly like the `/posts/[slug]` page route so the intercepted
+    // modal and the full page resolve the same product for the same URL.
+    if (typeof value === 'string') return decodeRouteSlug(value);
+    if (Array.isArray(value)) return decodeRouteSlug(value[0] ?? '');
     return '';
   }, [params]);
 

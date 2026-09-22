@@ -139,6 +139,8 @@ export function useComments({
 
   const addComment = React.useCallback(
     async (body: string, parentId: ID | null = null): Promise<void> => {
+      if (isSubmitting) return;
+
       const validation = validateCommentBody(body);
       if (!validation.isValid) {
         throw new Error(validation.errors.body ?? 'This comment cannot be posted.');
@@ -196,7 +198,7 @@ export function useComments({
         if (isMountedRef.current) setIsSubmitting(false);
       }
     },
-    [currentUser, productId],
+    [currentUser, isSubmitting, productId],
   );
 
   const toggleCommentUpvote = React.useCallback(

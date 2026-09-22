@@ -4,6 +4,7 @@ import * as React from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { User } from '@/types';
 import { Avatar } from '@/components/atoms/Avatar';
+import { isValidHttpUrl } from '@/lib/utils/validators';
 
 export interface MakerBadgeProps {
   maker: User;
@@ -120,7 +121,7 @@ export function MakerBadge({
 
           {maker.websiteUrl || maker.twitterHandle ? (
             <span className="mt-3 flex flex-wrap items-center gap-3">
-              {maker.websiteUrl ? (
+              {maker.websiteUrl && isValidHttpUrl(maker.websiteUrl) ? (
                 <a
                   href={maker.websiteUrl}
                   target="_blank"

@@ -46,3 +46,21 @@ export function generateUniqueSlug(name: string, existingSlugs: ReadonlySet<stri
 export function isValidSlug(value: string): boolean {
   return value.length > 0 && value.length <= MAX_SLUG_LENGTH && SLUG_PATTERN.test(value);
 }
+
+/**
+ * Decodes a slug taken from a route parameter.
+ *
+ * Next.js hands route segments to `params` / `useParams` still percent-encoded
+ * (`/posts/caf%C3%A9-app` arrives as `caf%C3%A9-app`), while the slug index
+ * stores plain slugs, so an encoded link would otherwise miss. Both the page
+ * route and the intercepting modal route resolve the same URL independently and
+ * must decode identically or they would disagree about which product to show.
+ * Malformed percent-encoding is left untouched rather than thrown.
+ */
+export function decodeRouteSlug(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
