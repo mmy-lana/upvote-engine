@@ -293,11 +293,12 @@ export async function createComment(input: CreateCommentInput): Promise<Comment>
     throw new Error(validation.errors.body ?? 'The comment is invalid.');
   }
 
+  const currentUser = await getCurrentUser();
   const now = new Date().toISOString();
   const comment: Comment = {
     id: createRecordId('cmt'),
     productId: input.productId,
-    userId: input.userId,
+    userId: currentUser.id,
     parentId: input.parentId,
     body: input.body.trim(),
     upvoteCount: 0,

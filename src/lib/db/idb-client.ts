@@ -333,14 +333,27 @@ export class AppDatabase {
     if (emptyStores.length === 0) return;
 
     await new Promise<void>((resolve, reject) => {
+      let isSettled = false;
       let failure: Error | null = null;
       const tx = db.transaction(emptyStores, 'readwrite');
 
-      tx.oncomplete = () => resolve();
+      const rejectOnce = (err: Error) => {
+        if (isSettled) return;
+        isSettled = true;
+        reject(err);
+      };
+
+      const resolveOnce = () => {
+        if (isSettled) return;
+        isSettled = true;
+        resolve();
+      };
+
+      tx.oncomplete = () => resolveOnce();
       tx.onerror = () =>
-        reject(failure ?? asError(tx.error, 'Seed transaction failed.'));
+        rejectOnce(failure ?? asError(tx.error, 'Seed transaction failed.'));
       tx.onabort = () =>
-        reject(failure ?? asError(tx.error, 'Seed transaction aborted.'));
+        rejectOnce(failure ?? asError(tx.error, 'Seed transaction aborted.'));
 
       emptyStores.forEach((storeName) => {
         const store = tx.objectStore(storeName);

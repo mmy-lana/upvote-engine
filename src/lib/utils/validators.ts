@@ -90,10 +90,18 @@ export function isValidHttpUrl(value: string): boolean {
   if (parsed.protocol !== 'https:') return false;
   if (parsed.hostname.length === 0) return false;
 
-  const isPrivate = PRIVATE_IP_PATTERNS.some((pattern) => pattern.test(parsed.hostname));
+  let normalizedHost = parsed.hostname.toLowerCase();
+  if (normalizedHost.startsWith('[') && normalizedHost.endsWith(']')) {
+    normalizedHost = normalizedHost.slice(1, -1);
+  }
+  if (normalizedHost.startsWith('::ffff:')) {
+    normalizedHost = normalizedHost.slice(7);
+  }
+
+  const isPrivate = PRIVATE_IP_PATTERNS.some((pattern) => pattern.test(normalizedHost));
   if (isPrivate) return false;
 
-  return parsed.hostname.includes('.');
+  return normalizedHost.includes('.');
 }
 
 /** Keeps only known topic categories, de-duplicated and order-preserving. */
