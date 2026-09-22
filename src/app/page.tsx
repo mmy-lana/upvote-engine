@@ -1,40 +1,95 @@
-import React from 'react';
-import Link from 'next/link';
+'use client';
 
-export default function HomePage() {
+import * as React from 'react';
+import { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { X } from 'lucide-react';
+import { ProductFeed } from '@/components/organisms/ProductFeed';
+import { TrendingSidebar } from '@/components/organisms/TrendingSidebar';
+import { MainFeedLayout } from '@/components/templates/MainFeedLayout';
+import { TopicPillList } from '@/components/molecules/TopicPillList';
+import { ProductFeedSkeleton } from '@/components/atoms/Skeleton';
+import { useUpvote } from '@/hooks/useUpvote';
+import { useProductsFeed } from '@/hooks/useProductsFeed';
+import { initialTopics } from '@/lib/db/seed-data';
+
+/**
+ * Topics are a fixed taxonomy (see the `TopicCategory` union), so the filter row
+ * renders from the seed list rather than waiting on a storage read.
+ */
+function HomeFeed(): React.ReactElement {
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get('q') ?? '';
+
+  const engine = useUpvote();
+  const feed = useProductsFeed({ products: engine.products, pageSize: 8 });
+  const { setSearchQuery, setTimeWindow } = feed;
+
+  // The header search drives the feed through the `?q=` parameter. A query that
+  // arrives from the global search box widens the window to all time, otherwise
+  // searching for a launch from yesterday would look like a dead end. Manually
+  // narrowing the window afterwards still works, because this only runs when the
+  // query itself changes.
+  React.useEffect(() => {
+    setSearchQuery(urlQuery);
+    if (urlQuery.trim().length > 0) setTimeWindow('all');
+  }, [setSearchQuery, setTimeWindow, urlQuery]);
+
+  const isLoading = !engine.isReady;
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-30 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-[#161B22]/80 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-[#FF6154] flex items-center justify-center text-white font-extrabold text-xl shadow-sm">
-              P
-            </div>
-            <span className="font-extrabold text-xl tracking-tight text-gray-900 dark:text-white">
-              LaunchTally
-            </span>
-          </div>
-          <nav className="flex items-center gap-4">
-            <Link
-              href="/submit"
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-[#FF6154] hover:bg-[#DE4F43] text-white transition-colors duration-150"
-            >
-              Submit Launch
-            </Link>
-          </nav>
+    <MainFeedLayout
+      sidebar={<TrendingSidebar />}
+    >
+      {engine.error ? (
+        <div
+          role="alert"
+          className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
+        >
+          <p className="min-w-0 flex-1">{engine.error}</p>
+          <button
+            type="button"
+            onClick={engine.clearError}
+            aria-label="Dismiss upvote error"
+            className="shrink-0 rounded p-0.5 hover:bg-red-100 dark:hover:bg-red-500/20"
+          >
+            <X aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
         </div>
-      </header>
+      ) : null}
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
-        <div className="p-8 text-center rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#161B22] shadow-sm">
-          <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Welcome to LaunchTally
-          </h1>
-          <p className="mt-3 text-base text-gray-500 dark:text-gray-400 max-w-xl mx-auto">
-            The community-driven upvoting and discovery feed. Foundation setup complete. Ready for component logic and hydration.
-          </p>
-        </div>
-      </main>
-    </div>
+      <ProductFeed
+        feed={feed}
+        isLoading={isLoading}
+        upvotedIds={engine.upvotedIds}
+        onUpvote={engine.toggleUpvote}
+        isUpvotePending={engine.isPending}
+        title={urlQuery.length > 0 ? `Results for “${urlQuery}”` : 'Today’s launches'}
+        topicPills={
+          <div id="topics" className="scroll-mt-24">
+            <TopicPillList
+              topics={initialTopics}
+              selected={feed.filters.selectedTopic}
+              onSelect={feed.setTopic}
+              counts={feed.topicCounts}
+            />
+          </div>
+        }
+      />
+    </MainFeedLayout>
+  );
+}
+
+export default function HomePage(): React.ReactElement {
+  return (
+    <Suspense
+      fallback={
+        <MainFeedLayout sidebar={null}>
+          <ProductFeedSkeleton count={5} />
+        </MainFeedLayout>
+      }
+    >
+      <HomeFeed />
+    </Suspense>
   );
 }
