@@ -403,9 +403,30 @@ export class AppDatabase {
       const raw = window.localStorage.getItem(LOCAL_STORAGE_BACKUP_KEY);
       if (!raw) return null;
 
-      const parsed = JSON.parse(raw) as Partial<StorageBackup>;
-      if (!parsed || parsed.version !== DB_VERSION || !parsed.stores) return null;
-      return parsed.stores;
+      // The backup is user-writable storage: validate its shape instead of
+      // trusting the parsed JSON, or a hand-edited payload would hydrate the
+      // fallback with nulls and break every downstream record read.
+      const parsed = JSON.parse(raw) as Partial<StorageBackup> | null;
+      if (!parsed || typeof parsed !== 'object') return null;
+      if (
+        parsed.version !== DB_VERSION ||
+        typeof parsed.stores !== 'object' ||
+        parsed.stores === null
+      ) {
+        return null;
+      }
+
+      const validStores: Partial<Record<StorageStoreName, unknown[]>> = {};
+      for (const storeName of STORAGE_STORE_NAMES) {
+        const storeData = parsed.stores[storeName];
+        if (Array.isArray(storeData)) {
+          validStores[storeName] = storeData.filter(
+            (item: unknown) => typeof item === 'object' && item !== null,
+          );
+        }
+      }
+
+      return validStores;
     } catch (error) {
       console.warn('[storage] Unable to read the localStorage backup; using seed data.', error);
       return null;

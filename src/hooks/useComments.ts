@@ -248,10 +248,16 @@ export function useComments({
           else rolledBack.delete(commentId);
           commitUpvoted(rolledBack);
 
+          // Restore the snapshot taken before the optimistic write instead of
+          // subtracting a relative delta: a concurrent refresh may have already
+          // replaced this counter, and a relative rollback would then drift.
+          const preMutationComment = comments.find((comment) => comment.id === commentId);
+          const originalCount = preMutationComment ? preMutationComment.upvoteCount : 0;
+
           setComments((previous) =>
             previous.map((comment) =>
               comment.id === commentId
-                ? { ...comment, upvoteCount: Math.max(0, comment.upvoteCount - delta) }
+                ? { ...comment, upvoteCount: originalCount }
                 : comment,
             ),
           );
@@ -272,7 +278,10 @@ export function useComments({
         }
       })();
     },
-    [commitUpvoted, currentUser, refresh],
+    // `comments` is a dependency on purpose: the rollback path reads the
+    // pre-mutation counter from this closure, so a stale snapshot would restore
+    // an outdated count after a failed vote.
+    [comments, commitUpvoted, currentUser, refresh],
   );
 
   const tree = React.useMemo(

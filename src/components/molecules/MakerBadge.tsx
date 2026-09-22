@@ -13,6 +13,13 @@ export interface MakerBadgeProps {
   className?: string;
 }
 
+/**
+ * Twitter/X handles are interpolated straight into a URL, so anything outside
+ * the real handle alphabet (`@`, `/`, `?`, whitespace, dots) must never be
+ * rendered as a link.
+ */
+const TWITTER_HANDLE_PATTERN = /^[A-Za-z0-9_]{1,15}$/;
+
 export function MakerBadge({
   maker,
   withPopover = true,
@@ -110,7 +117,7 @@ export function MakerBadge({
                   Website
                 </a>
               ) : null}
-              {maker.twitterHandle ? (
+              {maker.twitterHandle && TWITTER_HANDLE_PATTERN.test(maker.twitterHandle) ? (
                 <a
                   href={`https://twitter.com/${maker.twitterHandle}`}
                   target="_blank"

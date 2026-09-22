@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronUp, Plus } from 'lucide-react';
 import { Button } from '@/components/atoms/Button';
 import { SearchInput } from '@/components/molecules/SearchInput';
@@ -13,17 +13,26 @@ export interface AppHeaderProps {
   topics?: readonly { slug: string; name: string }[];
 }
 
-export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.ReactElement {
+/**
+ * URL-bound search field.
+ *
+ * The header lives in the root layout, so a bare `useSearchParams()` read here
+ * would opt every statically prerendered route (including `/404` and `/submit`)
+ * out of static generation. Isolating the read in its own Suspense-wrapped
+ * subtree keeps the rest of the header server-rendered while the field still
+ * tracks the URL as its source of truth.
+ */
+function HeaderSearch(): React.ReactElement {
   const router = useRouter();
-  const pathname = usePathname();
-  const [query, setQuery] = React.useState('');
+  const searchParams = useSearchParams();
+  const currentQuery = searchParams?.get('q') ?? '';
+  const [query, setQuery] = React.useState(currentQuery);
 
-  // Keep the field in sync with a shared/back-navigated feed URL.
+  // Mirror the URL so back/forward navigation and shared links re-populate the
+  // field without a manual `window.location` read.
   React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    setQuery(params.get('q') ?? '');
-  }, [pathname]);
+    setQuery(currentQuery);
+  }, [currentQuery]);
 
   const handleSearch = React.useCallback(
     (value: string): void => {
@@ -34,6 +43,38 @@ export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.Rea
     },
     [router],
   );
+
+  return (
+    <SearchInput
+      value={query}
+      onChange={setQuery}
+      onDebouncedChange={handleSearch}
+      enableShortcut
+      placeholder="Search launches…"
+      className="min-w-0 flex-1"
+    />
+  );
+}
+
+/** Identical markup with an empty value, so the boundary swap causes no shift. */
+function HeaderSearchFallback(): React.ReactElement {
+  return (
+    <SearchInput
+      value=""
+      onChange={noop}
+      enableShortcut
+      placeholder="Search launches…"
+      className="min-w-0 flex-1"
+    />
+  );
+}
+
+function noop(): void {
+  // Placeholder handler for the pre-hydration search field.
+}
+
+export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.ReactElement {
+  const router = useRouter();
 
   return (
     <header className="sticky top-0 z-30 border-b border-border-light bg-surface-light/85 backdrop-blur-md dark:border-border-dark dark:bg-surface-dark/85">
@@ -64,14 +105,9 @@ export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.Rea
         </nav>
 
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 md:max-w-sm">
-          <SearchInput
-            value={query}
-            onChange={setQuery}
-            onDebouncedChange={handleSearch}
-            enableShortcut
-            placeholder="Search launches…"
-            className="min-w-0 flex-1"
-          />
+          <React.Suspense fallback={<HeaderSearchFallback />}>
+            <HeaderSearch />
+          </React.Suspense>
         </div>
 
         <Button
