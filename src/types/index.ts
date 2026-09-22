@@ -140,3 +140,100 @@ export interface StorageSchema {
   collections: Collection[];
   currentUser: User;
 }
+
+// ==========================================
+// 3. STORAGE ENGINE CONTRACTS
+// ==========================================
+
+/** Every object store provisioned by the persistence layer. */
+export type StorageStoreName =
+  | 'products'
+  | 'users'
+  | 'topics'
+  | 'upvotes'
+  | 'commentUpvotes'
+  | 'comments'
+  | 'collections';
+
+/**
+ * Which persistence engine is currently serving reads and writes.
+ * `indexeddb` is the primary engine, `local-fallback` is the in-memory +
+ * localStorage bridge used when IndexedDB is restricted (private windows,
+ * hardened browsers, quota-exhausted origins).
+ */
+export type StorageEngineKind = 'indexeddb' | 'local-fallback';
+
+/** Hydration payload consumed by the feed, detail, and submission views. */
+export interface StorageSnapshot {
+  products: Product[];
+  users: User[];
+  topics: Topic[];
+  comments: Comment[];
+  collections: Collection[];
+  upvotedProductIds: ID[];
+  upvotedCommentIds: ID[];
+  currentUser: User;
+  engine: StorageEngineKind;
+}
+
+export interface CommentUpvoteMutationResult {
+  commentId: ID;
+  hasUpvoted: boolean;
+  newUpvoteCount: number;
+}
+
+export interface CreateProductInput extends ProductSubmissionPayload {
+  /** User credited as the launcher of the product. */
+  authorId: ID;
+  status?: Product['status'];
+}
+
+export interface CreateCommentInput {
+  productId: ID;
+  userId: ID;
+  parentId: ID | null;
+  body: string;
+}
+
+export interface CreateCollectionInput {
+  userId: ID;
+  name: string;
+  description?: string;
+  isPrivate?: boolean;
+  productIds?: ID[];
+}
+
+export interface MakerLeaderboardEntry {
+  maker: User;
+  productCount: number;
+  totalUpvotes: number;
+  bestProduct: Product | null;
+}
+
+export interface TopicTrend {
+  topic: Topic;
+  productCount: number;
+  totalUpvotes: number;
+}
+
+// ==========================================
+// 4. VALIDATION CONTRACTS
+// ==========================================
+
+export type ProductSubmissionField =
+  | 'name'
+  | 'tagline'
+  | 'description'
+  | 'websiteUrl'
+  | 'logoUrl'
+  | 'mediaUrls'
+  | 'topics'
+  | 'makerIds';
+
+export interface ValidationResult<Field extends string> {
+  isValid: boolean;
+  errors: Partial<Record<Field, string>>;
+}
+
+export type ProductSubmissionValidation = ValidationResult<ProductSubmissionField>;
+export type CommentValidation = ValidationResult<'body'>;
