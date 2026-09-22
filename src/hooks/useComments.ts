@@ -150,13 +150,16 @@ export function useComments({
       const now = new Date().toISOString();
       optimisticSequence += 1;
       const optimisticId = `pending_cmt_${optimisticSequence}`;
-      const author = currentUser;
+
+      // Resolve the authoritative session user before rendering the optimistic node
+      // to eliminate identity flashes and temporary placeholder fallback values.
+      const author = currentUser ?? (await getCurrentUser());
 
       // Render immediately; the persisted record replaces this placeholder.
       const optimisticComment: Comment = {
         id: optimisticId,
         productId,
-        userId: author?.id ?? 'usr_you',
+        userId: author.id,
         parentId,
         body: trimmed,
         upvoteCount: 0,

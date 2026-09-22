@@ -107,9 +107,11 @@ export function useProductsFeed({
   const topicCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
     inTimeWindow.forEach((product) => {
-      product.topics.forEach((topic) => {
-        counts[topic] = (counts[topic] ?? 0) + 1;
-      });
+      if (Array.isArray(product.topics)) {
+        product.topics.forEach((topic) => {
+          counts[topic] = (counts[topic] ?? 0) + 1;
+        });
+      }
     });
     return counts;
   }, [inTimeWindow]);

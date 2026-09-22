@@ -182,7 +182,7 @@ export function ProductDetailView({
           {descriptionParagraphs.map((paragraph, index) => (
             <p
               key={index}
-              className="text-sm leading-relaxed text-ink-muted-light dark:text-ink-muted-dark"
+              className="text-sm leading-relaxed text-ink-muted-light dark:text-ink-muted-dark break-words overflow-hidden"
             >
               {paragraph}
             </p>
