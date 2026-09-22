@@ -43,8 +43,10 @@ export function ProductCard({
     setLogoFailed(false);
   }, [product.logoUrl]);
 
-  const primaryTopic = product.topics[0];
-  const secondaryTopics = product.topics.slice(1);
+  // Stored records are not re-validated on read, so topic access is guarded.
+  const topics = Array.isArray(product.topics) ? product.topics : [];
+  const primaryTopic = topics[0];
+  const secondaryTopics = topics.slice(1);
 
   const upvoteCommon = {
     count: product.upvoteCount,

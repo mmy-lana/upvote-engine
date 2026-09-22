@@ -103,7 +103,7 @@ export function ProductDetailView({
             </p>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              {product.topics.map((topic) => (
+              {(Array.isArray(product.topics) ? product.topics : []).map((topic) => (
                 <Badge key={topic} variant="topic" size="sm" className="capitalize">
                   {topicLabel(topic)}
                 </Badge>

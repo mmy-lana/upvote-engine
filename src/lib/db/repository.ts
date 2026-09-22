@@ -122,7 +122,9 @@ export async function getProductsByTopic(topic: string): Promise<Product[]> {
   // topic with no launches yet.
   if (!isTopicCategory(topic)) return [];
   const products = await getProducts();
-  return products.filter((product) => product.topics.includes(topic));
+  return products.filter(
+    (product) => Array.isArray(product.topics) && product.topics.includes(topic),
+  );
 }
 
 export async function getExistingSlugs(): Promise<Set<string>> {
@@ -398,8 +400,10 @@ export async function getTopicTrends(): Promise<TopicTrend[]> {
 
   return topics
     .map<TopicTrend>((topic) => {
-      const matches = products.filter((product) =>
-        product.topics.includes(topic.slug as Product['topics'][number]),
+      const matches = products.filter(
+        (product) =>
+          Array.isArray(product.topics) &&
+          product.topics.includes(topic.slug as Product['topics'][number]),
       );
 
       return {

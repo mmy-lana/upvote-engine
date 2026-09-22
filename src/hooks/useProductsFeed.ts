@@ -80,7 +80,10 @@ function matchesSearch(product: Product, query: string): boolean {
 
   if (tokens.length === 0) return true;
 
-  const haystack = `${product.name} ${product.tagline} ${product.description} ${product.topics.join(' ')}`.toLowerCase();
+  // Stored records are not re-validated on read, so a corrupted `topics` field
+  // must not be able to abort feed rendering through the search path.
+  const productTopics = Array.isArray(product.topics) ? product.topics : [];
+  const haystack = `${product.name} ${product.tagline} ${product.description} ${productTopics.join(' ')}`.toLowerCase();
   return tokens.every((token) => haystack.includes(token));
 }
 
