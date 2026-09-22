@@ -183,8 +183,8 @@ export interface CommentUpvoteMutationResult {
 }
 
 export interface CreateProductInput extends ProductSubmissionPayload {
-  /** User credited as the launcher of the product. */
-  authorId: ID;
+  /** User credited as the launcher. Defaults to the signed-in maker. */
+  authorId?: ID;
   status?: Product['status'];
 }
 
