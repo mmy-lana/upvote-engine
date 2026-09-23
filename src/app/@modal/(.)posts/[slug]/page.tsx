@@ -27,15 +27,10 @@ export default function ProductModalPage(): React.ReactElement {
   }, [params]);
 
   const handleClose = React.useCallback((): void => {
-    // Deep links have no in-app history to return to, so fall back to the feed.
-    // `history.length` alone is not enough: it also counts the previous site, so
-    // an arrival from an external referrer would send the visitor back out.
-    if (
-      typeof window !== 'undefined' &&
-      window.history.length > 1 &&
-      document.referrer.length > 0 &&
-      document.referrer.startsWith(window.location.origin)
-    ) {
+    // Check whether this navigation occurred intra-app by reading the Next.js history state index.
+    const hasHistoryEntry = typeof window !== 'undefined' && window.history.state?.idx > 0;
+
+    if (hasHistoryEntry) {
       router.back();
       return;
     }
