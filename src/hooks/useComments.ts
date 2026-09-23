@@ -75,6 +75,7 @@ export function useComments({
   const [error, setError] = React.useState<string | null>(null);
 
   const pendingVoteRef = React.useRef<Set<ID>>(new Set());
+  const pendingSubmissionsRef = React.useRef<number>(0);
   const upvotedRef = React.useRef<ReadonlySet<ID>>(
     new Set(initialUpvotedCommentIds ?? []),
   );
@@ -129,7 +130,7 @@ export function useComments({
     if (!subscribeToStorage) return undefined;
 
     return dbClient.subscribe(() => {
-      if (pendingVoteRef.current.size > 0) {
+      if (pendingVoteRef.current.size > 0 || pendingSubmissionsRef.current > 0) {
         needsReloadRef.current = true;
         return;
       }
@@ -169,6 +170,7 @@ export function useComments({
 
       setComments((previous) => [...previous, optimisticComment]);
       setIsSubmitting(true);
+      pendingSubmissionsRef.current += 1;
       setError(null);
 
       try {
@@ -198,7 +200,13 @@ export function useComments({
           ? submitError
           : new Error('The comment could not be saved. Please try again.');
       } finally {
+        pendingSubmissionsRef.current = Math.max(0, pendingSubmissionsRef.current - 1);
         if (isMountedRef.current) setIsSubmitting(false);
+
+        if (needsReloadRef.current && pendingSubmissionsRef.current === 0 && pendingVoteRef.current.size === 0) {
+          needsReloadRef.current = false;
+          void refresh();
+        }
       }
     },
     [currentUser, isSubmitting, productId],

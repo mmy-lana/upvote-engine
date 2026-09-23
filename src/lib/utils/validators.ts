@@ -97,6 +97,7 @@ export function isValidHttpUrl(value: string): boolean {
   if (normalizedHost.startsWith('::ffff:')) {
     normalizedHost = normalizedHost.slice(7);
   }
+  normalizedHost = normalizedHost.replace(/\.+$/, '');
 
   const isPrivate = PRIVATE_IP_PATTERNS.some((pattern) => pattern.test(normalizedHost));
   if (isPrivate) return false;
