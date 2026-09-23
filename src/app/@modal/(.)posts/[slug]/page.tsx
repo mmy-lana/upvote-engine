@@ -27,10 +27,13 @@ export default function ProductModalPage(): React.ReactElement {
   }, [params]);
 
   const handleClose = React.useCallback((): void => {
-    // Check whether this navigation occurred intra-app by reading the Next.js history state index.
-    const hasHistoryEntry = typeof window !== 'undefined' && window.history.state?.idx > 0;
-
-    if (hasHistoryEntry) {
+    // This intercepted modal is only ever reached through an intra-app navigation:
+    // a hard load of `/posts/[slug]` renders the full page route instead, so there
+    // is always an in-app entry to pop. `history.state.idx` is not usable here
+    // because the App Router no longer writes it (it stores only `__NA` and
+    // `__PRIVATE_NEXTJS_INTERNALS_TREE`), so the guard falls back to the stack
+    // depth and only pushes the feed when there is genuinely nothing to pop.
+    if (typeof window !== 'undefined' && window.history.length > 1) {
       router.back();
       return;
     }
