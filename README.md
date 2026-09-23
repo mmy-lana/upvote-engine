@@ -1,4 +1,4 @@
-# LaunchTally | High-Performance Upvoting & Discovery Engine
+# UpvoteEngine | High-Performance Upvoting & Discovery Engine
 
 Live Application: https://upvote-engine.vercel.app
 

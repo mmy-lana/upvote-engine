@@ -81,14 +81,14 @@ export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.Rea
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-3 px-4">
         <Link
           href="/"
-          aria-label="LaunchTally home"
+          aria-label="UpvoteEngine home"
           className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-orange text-white shadow-sm">
             <ChevronUp aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
           </span>
           <span className="hidden text-lg font-extrabold tracking-tight text-ink-light min-[400px]:inline dark:text-ink-dark">
-            LaunchTally
+            UpvoteEngine
           </span>
         </Link>
 

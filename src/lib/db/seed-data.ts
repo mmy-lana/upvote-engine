@@ -1,5 +1,5 @@
 /**
- * Deterministic seed data for the LaunchTally storage engine.
+ * Deterministic seed data for the UpvoteEngine storage engine.
  *
  * The seed is generated relative to "now" so that the daily buckets ("Today",
  * "Yesterday", three days ago) are always populated on a fresh install, no

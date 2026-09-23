@@ -4,7 +4,7 @@ import { AppHeader } from '@/components/organisms/AppHeader';
 import { BottomNav } from '@/components/organisms/BottomNav';
 
 export const metadata: Metadata = {
-  title: 'LaunchTally - Discover and Upvote Next-Gen Products',
+  title: 'UpvoteEngine - Discover and Upvote Next-Gen Products',
   description:
     'Curated daily showcase of innovative tools, apps, and platforms with an optimistic upvote engine.',
 };

@@ -351,7 +351,7 @@ export function ProductDetailScreen({
             This launch is not on this device
           </h1>
           <p className="mt-1 text-xs text-ink-muted-light dark:text-ink-muted-dark">
-            &ldquo;{slug}&rdquo; is not in your local LaunchTally store. It may have been
+            &ldquo;{slug}&rdquo; is not in your local UpvoteEngine store. It may have been
             removed, or the link may be from another device.
           </p>
         </div>
