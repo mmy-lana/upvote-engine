@@ -82,7 +82,7 @@ export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.Rea
         <Link
           href="/"
           aria-label="UpvoteEngine home"
-          className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40"
+          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-orange text-white shadow-sm">
             <ChevronUp aria-hidden="true" className="h-5 w-5" strokeWidth={3} />
@@ -97,7 +97,7 @@ export function AppHeader({ topics = initialTopics }: AppHeaderProps): React.Rea
             <Link
               key={topic.slug}
               href={`/topics/${topic.slug}`}
-              className="rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-muted-light transition-colors duration-150 hover:bg-gray-100 hover:text-ink-light dark:text-ink-muted-dark dark:hover:bg-gray-800 dark:hover:text-ink-dark"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-muted-light transition-colors duration-150 hover:bg-gray-100 hover:text-ink-light dark:text-ink-muted-dark dark:hover:bg-gray-800 dark:hover:text-ink-dark"
             >
               {topic.name}
             </Link>

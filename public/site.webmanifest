@@ -1,0 +1,23 @@
+{
+  "name": "UpvoteEngine - Discover and Upvote Next-Gen Products",
+  "short_name": "UpvoteEngine",
+  "description": "Curated daily showcase of innovative tools, apps, and platforms with an optimistic upvote engine.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBFBFB",
+  "theme_color": "#FBFBFB",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

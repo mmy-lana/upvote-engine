@@ -126,7 +126,7 @@ export function MakerBadge({
                   href={maker.websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-orange hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-brand-orange hover:underline"
                 >
                   <ExternalLink aria-hidden="true" className="h-3 w-3" />
                   Website
@@ -137,7 +137,7 @@ export function MakerBadge({
                   href={`https://twitter.com/${maker.twitterHandle}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-ink-muted-light hover:text-ink-light dark:text-ink-muted-dark dark:hover:text-ink-dark"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-ink-muted-light hover:text-ink-light dark:text-ink-muted-dark dark:hover:text-ink-dark"
                 >
                   @{maker.twitterHandle}
                 </a>

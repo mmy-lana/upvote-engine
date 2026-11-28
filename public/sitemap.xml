@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://upvote-engine.vercel.app/</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/submit</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/topics/artificial-intelligence</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/topics/developer-tools</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/topics/productivity</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/topics/design-tools</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/topics/marketing</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/topics/fintech</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/topics/saas</loc>
+  </url>
+  <url>
+    <loc>https://upvote-engine.vercel.app/topics/open-source</loc>
+  </url>
+</urlset>

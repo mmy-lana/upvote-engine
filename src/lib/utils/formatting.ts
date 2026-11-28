@@ -69,7 +69,9 @@ export function formatUpvoteCount(value: number): string {
 
 /**
  * `"just now"` · `"12m ago"` · `"3h ago"` · `"5d ago"` · `"Mar 4"` · `"Mar 4, 2025"`.
- * Future timestamps clamp to "just now".
+ * Anything younger than one full minute renders as `"just now"`, so the minute
+ * bucket below can never print a nonsensical `"0m ago"`; future timestamps
+ * clamp to `"just now"` as well.
  */
 export function formatRelativeTime(
   value: string | number | Date,
@@ -79,7 +81,7 @@ export function formatRelativeTime(
   if (!date) return UNKNOWN_TIMESTAMP;
 
   const diff = now.getTime() - date.getTime();
-  if (diff < 45_000) return 'just now';
+  if (diff < MS_PER_MINUTE) return 'just now';
 
   const minutes = Math.floor(diff / MS_PER_MINUTE);
   if (minutes < 60) return `${minutes}m ago`;

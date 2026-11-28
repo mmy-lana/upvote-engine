@@ -135,7 +135,7 @@ export function TrendingSidebar({
               <li key={trend.topic.id}>
                 <Link
                   href={`/topics/${trend.topic.slug}`}
-                  className="group flex items-center gap-2.5 rounded-lg px-1 py-1 transition-colors duration-150 hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                  className="group flex min-h-[44px] items-center gap-2.5 rounded-lg px-1 py-1 transition-colors duration-150 hover:bg-gray-50 dark:hover:bg-gray-800/60"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-ink-muted-light dark:bg-gray-800 dark:text-ink-muted-dark">
                     <Icon aria-hidden="true" className="h-3.5 w-3.5" />
@@ -193,7 +193,7 @@ export function TrendingSidebar({
                 <Link
                   href={`/posts/${entry.bestProduct.slug}`}
                   aria-label={`Open ${entry.bestProduct.name}`}
-                  className="shrink-0 rounded-md p-1 text-ink-muted-light transition-colors duration-150 hover:bg-gray-100 hover:text-brand-orange dark:hover:bg-gray-800"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ink-muted-light transition-colors duration-150 hover:bg-gray-100 hover:text-brand-orange dark:hover:bg-gray-800"
                 >
                   <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </Link>

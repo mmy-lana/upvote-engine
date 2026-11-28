@@ -6,6 +6,7 @@ import { CalendarDays, ExternalLink, MessageSquare, PackageOpen, Users } from 'l
 import type { ID, Product, User } from '@/types';
 import { Badge } from '@/components/atoms/Badge';
 import { Button } from '@/components/atoms/Button';
+import { DemoDataNotice } from '@/components/atoms/DemoDataNotice';
 import { RemoteImage } from '@/components/atoms/RemoteImage';
 import { UpvoteButton } from '@/components/atoms/UpvoteButton';
 import { ProductDetailSkeleton } from '@/components/atoms/Skeleton';
@@ -63,6 +64,8 @@ export function ProductDetailView({
 
   return (
     <article className={['flex flex-col gap-6', className].filter(Boolean).join(' ')}>
+      <DemoDataNotice />
+
       <header className="flex flex-col gap-4">
         <div className="flex items-start gap-3.5 sm:gap-4">
           <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-border-light bg-gray-50 sm:h-20 sm:w-20 dark:border-border-dark dark:bg-gray-900">
@@ -251,6 +254,39 @@ export function ProductDetailView({
   );
 }
 
+export interface LaunchMissingStateProps {
+  /** The slug that could not be resolved; echoed back for clarity. */
+  slug: string;
+}
+
+/**
+ * Friendly "launch missing" state shared by the detail screen's empty result
+ * and the `/posts/[slug]` not-found boundary (UI-001), so a hard 404 presents
+ * the same human-readable recovery path as a soft one.
+ */
+export function LaunchMissingState({ slug }: LaunchMissingStateProps): React.ReactElement {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-light bg-surface-light px-6 py-12 text-center dark:border-border-dark dark:bg-surface-dark">
+      <PackageOpen aria-hidden="true" className="h-8 w-8 text-gray-400" />
+      <div>
+        <h1 className="text-base font-bold text-ink-light dark:text-ink-dark">
+          This launch is not on this device
+        </h1>
+        <p className="mt-1 text-xs text-ink-muted-light dark:text-ink-muted-dark">
+          &ldquo;{slug}&rdquo; is not in your local UpvoteEngine store. It may have been
+          removed, or the link may be from another device.
+        </p>
+      </div>
+      <Link
+        href="/"
+        className="inline-flex h-11 items-center rounded-lg bg-brand-orange px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-hover"
+      >
+        Back to today&apos;s launches
+      </Link>
+    </div>
+  );
+}
+
 export interface ProductDetailScreenProps {
   /** Product slug from the route. */
   slug: string;
@@ -343,26 +379,7 @@ export function ProductDetailScreen({
       );
     }
 
-    return (
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-light bg-surface-light px-6 py-12 text-center dark:border-border-dark dark:bg-surface-dark">
-        <PackageOpen aria-hidden="true" className="h-8 w-8 text-gray-400" />
-        <div>
-          <h1 className="text-base font-bold text-ink-light dark:text-ink-dark">
-            This launch is not on this device
-          </h1>
-          <p className="mt-1 text-xs text-ink-muted-light dark:text-ink-muted-dark">
-            &ldquo;{slug}&rdquo; is not in your local UpvoteEngine store. It may have been
-            removed, or the link may be from another device.
-          </p>
-        </div>
-        <Link
-          href="/"
-          className="inline-flex h-11 items-center rounded-lg bg-brand-orange px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-hover"
-        >
-          Back to today&apos;s launches
-        </Link>
-      </div>
-    );
+    return <LaunchMissingState slug={slug} />;
   }
 
   const makers = product.makerIds

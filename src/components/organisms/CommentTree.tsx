@@ -143,7 +143,7 @@ export function CommentTree({
               type="button"
               onClick={onClearError}
               aria-label="Dismiss error"
-              className="shrink-0 rounded p-0.5 hover:bg-red-100 dark:hover:bg-red-500/20"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded hover:bg-red-100 dark:hover:bg-red-500/20"
             >
               <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>

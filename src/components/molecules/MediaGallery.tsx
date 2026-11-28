@@ -147,7 +147,7 @@ export function MediaGallery({
               type="button"
               onClick={() => goTo(activeIndex - 1)}
               aria-label="Previous screenshot"
-              className="absolute top-1/2 left-2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-colors duration-150 hover:bg-black/70 sm:inline-flex"
+              className="absolute top-1/2 left-2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-colors duration-150 hover:bg-black/70 sm:inline-flex"
             >
               <ChevronLeft aria-hidden="true" className="h-5 w-5" />
             </button>
@@ -155,7 +155,7 @@ export function MediaGallery({
               type="button"
               onClick={() => goTo(activeIndex + 1)}
               aria-label="Next screenshot"
-              className="absolute top-1/2 right-2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-colors duration-150 hover:bg-black/70 sm:inline-flex"
+              className="absolute top-1/2 right-2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-colors duration-150 hover:bg-black/70 sm:inline-flex"
             >
               <ChevronRight aria-hidden="true" className="h-5 w-5" />
             </button>
@@ -169,7 +169,7 @@ export function MediaGallery({
           type="button"
           onClick={() => setIsLightboxOpen(true)}
           aria-label={`Open ${activeMedia.altText} at full size`}
-          className="absolute right-2 bottom-2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-colors duration-150 hover:bg-black/70 sm:h-9 sm:w-9"
+          className="absolute right-2 bottom-2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-colors duration-150 hover:bg-black/70"
         >
           <Maximize2 aria-hidden="true" className="h-4 w-4" />
         </button>

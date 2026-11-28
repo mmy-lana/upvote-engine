@@ -2,17 +2,17 @@
 
 Live Application: https://upvote-engine.vercel.app
 
-A production-grade, local-first Product Hunt discovery architecture built with Next.js (App Router), Tailwind CSS v4, TypeScript, and a deterministic IndexedDB persistence engine. Engineered for sub-16ms optimistic micro-interactions, mathematical rank-decay scheduling, and defensive enterprise-grade security.
+A local-first Product Hunt discovery demo built with Next.js (App Router), Tailwind CSS v4, TypeScript, and a deterministic IndexedDB persistence engine. Engineered for sub-16ms optimistic micro-interactions (lab-measured 2.4-4ms), mathematical rank-decay scheduling, and defense-in-depth security hardening. All launches, votes, and comments are fabricated demo data stored locally in the browser - see "Demo Data & Local Persistence" below.
 
 ---
 
 ## Executive Highlights
 
-- Zero-Latency UI Response: Sub-16ms optimistic upvoting and nested comment threading with pre-mutation snapshot rollbacks.
+- Sub-16ms Optimistic UI Response: Optimistic upvoting measured at 2.4-4ms in lab conditions (well under the 16ms frame budget), with nested comment threading and pre-mutation snapshot rollbacks.
 - Deterministic Gravity Decay Ranking: Fixed-timestamp comparator evaluation preventing V8 sort instability across daily and category feeds.
-- Hardened Local-First Architecture: Normalized IndexedDB transaction layer with single-settlement guards and an isolated localStorage fallback bridge.
-- Defense-in-Depth Security: Strict IPv4-mapped IPv6 canonicalization, SSRF protection against RFC-1918/cloud metadata endpoints, and sanitized external protocol handlers.
-- Mobile-First Touch Ergonomics: Universal 44x44px touch targets, zero layout shift on 360px-430px viewports, and iOS Safari auto-zoom suppression.
+- Local-First Persistence: Normalized IndexedDB transaction layer with single-settlement guards and an isolated, quota-guarded localStorage fallback bridge (best-effort durability, not a hardened store).
+- Defense-in-Depth Security: Strict IPv4-mapped IPv6 canonicalization, SSRF protection against RFC-1918/cloud metadata endpoints, and sanitized external protocol handlers (statically reviewed; not adversarially tested), plus nonce-based CSP and security headers on every route.
+- Mobile-First Touch Ergonomics: 44x44px minimum touch-target hit areas on interactive controls (enlarged after an audit measured 22x22px card links), near-zero layout shift (lab-measured CLS 0.0169 at 390px, within the "good" < 0.1 threshold), and iOS Safari auto-zoom suppression.
 
 ---
 
@@ -90,11 +90,14 @@ To guarantee sort transitivity across large collections, all pairwise comparison
 
 ## Verification & Quality Gates
 
-The codebase enforces strict zero-warning compilation and type boundaries:
+The codebase enforces strict zero-warning compilation and type boundaries. Requires Node.js >= 20.9.0 (see `engines` in `package.json`) and pnpm:
 
 ```bash
 # Typecheck
 pnpm typecheck
+
+# Lint
+pnpm lint
 
 # Production Build
 pnpm build
@@ -107,13 +110,27 @@ pnpm dev
 
 - [x] OWASP Top 10 client-side mitigations applied (SSRF, open redirect, identity spoofing).
 - [x] Atomic transactions across upvote records and counter mutations.
-- [x] Zero layout shift (CLS = 0) across 360px, 390px, 768px, and 1280px viewports.
-- [x] Verified 44x44px minimum touch targets on all interactive controls.
+- [x] Near-zero layout shift: lab-measured CLS 0.0169 at 390px (within the "good" < 0.1 threshold), checked at 360px, 390px, 768px, and 1280px viewports. (An earlier "CLS = 0" claim was refuted by measurement - the value is small but nonzero.)
+- [x] 44x44px minimum touch-target hit areas on all interactive controls (enlarged after an audit measured 22x22px card links at every width).
 - [x] Intercepting route modal (`@modal/(.)posts/[slug]`) and direct page access parity.
 - [x] Zero decorative emojis in source code, comments, documentation, and commit messages.
 
 ---
 
+## Demo Data & Local Persistence
+
+- All products, upvotes, and comments are fabricated demo content. There is no backend: data is seeded into browser-local IndexedDB (`product_hunt_clone_db`) on first visit, with a quota-guarded localStorage bridge (`ph_state_backup`) as a best-effort fallback.
+- A persistent "Demo data - sample launches & votes stored locally" notice is shown on the feed and product detail surfaces.
+- Clearing site data resets the demo to its seeded state.
+
+## Rendering, SEO & Security Notes
+
+- All routes render dynamically with per-response CSP nonces threaded from `src/proxy.ts` into the `THEME_BOOTSTRAP` inline script; pages are not build-prerendered static HTML.
+- `sitemap.xml` covers `/`, `/submit`, and the 8 topic pages only. Product detail pages hydrate their content client-side from local IndexedDB and are intentionally excluded from the sitemap.
+- Every route serves a strict nonce-based CSP, `X-Content-Type-Options: nosniff`, `frame-ancestors`, and `Referrer-Policy` headers (see `next.config.ts` and `src/proxy.ts`).
+
+---
+
 ## License
 
-MIT License. Engineered for high-load discovery feeds and mission-critical client interfaces.
+MIT License - see `LICENSE` for the full text and `THIRD-PARTY-NOTICES.md` for third-party attribution.

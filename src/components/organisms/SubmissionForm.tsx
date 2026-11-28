@@ -304,7 +304,7 @@ export function SubmissionForm({
                 aria-pressed={isSelected}
                 title={topic.description}
                 className={[
-                  'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 sm:min-h-[36px] sm:px-3',
+                  'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 sm:px-3',
                   isSelected
                     ? 'border-brand-orange bg-brand-orange text-white'
                     : 'border-border-light bg-surface-light text-ink-muted-light hover:border-gray-300 hover:text-ink-light dark:border-border-dark dark:text-ink-muted-dark dark:hover:text-ink-dark',
@@ -338,13 +338,13 @@ export function SubmissionForm({
 
               return (
                 <li key={user.id}>
-                  <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-gray-50 dark:hover:bg-gray-800/60">
+                  <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-gray-50 dark:hover:bg-gray-800/60">
                     <input
                       type="checkbox"
                       checked={isSelected}
                       disabled={isCurrentUser}
                       onChange={() => submission.toggleMaker(user.id)}
-                      className="h-4 w-4 shrink-0 accent-[#FF6154]"
+                      className="h-5 w-5 shrink-0 accent-[#FF6154]"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-semibold text-ink-light dark:text-ink-dark">

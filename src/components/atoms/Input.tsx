@@ -16,7 +16,7 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
 }
 
 const SIZE_STYLES: Record<FieldSize, string> = {
-  sm: 'h-9 text-base sm:text-xs',
+  sm: 'h-11 text-base sm:text-xs',
   md: 'h-11 text-base sm:text-sm',
   lg: 'h-12 text-base',
 };

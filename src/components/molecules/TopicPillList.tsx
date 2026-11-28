@@ -43,7 +43,7 @@ export function getTopicIcon(iconName: string): LucideIcon {
 }
 
 const BASE_PILL =
-  'inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 sm:min-h-[36px] sm:px-3';
+  'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 sm:px-3';
 
 const SELECTED_PILL = 'border-brand-orange bg-brand-orange text-white';
 

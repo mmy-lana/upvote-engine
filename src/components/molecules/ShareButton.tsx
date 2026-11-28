@@ -126,7 +126,7 @@ export function ShareButton({
             value={resolvedUrl}
             aria-label="Shareable link"
             onFocus={(event) => event.currentTarget.select()}
-            className="mt-2 h-9 w-full rounded-lg border border-border-light bg-gray-50 px-2 text-xs text-ink-light focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/25 focus:outline-none dark:border-border-dark dark:bg-gray-900 dark:text-ink-dark"
+            className="mt-2 h-11 w-full rounded-lg border border-border-light bg-gray-50 px-2 text-xs text-ink-light focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/25 focus:outline-none dark:border-border-dark dark:bg-gray-900 dark:text-ink-dark"
           />
         </div>
       ) : null}

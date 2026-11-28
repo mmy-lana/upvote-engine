@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://upvote-engine.vercel.app/sitemap.xml

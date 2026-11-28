@@ -117,7 +117,7 @@ export function SearchInput({
             type="button"
             onClick={handleClear}
             aria-label="Clear search"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-400 transition-colors duration-150 hover:bg-gray-100 hover:text-ink-light sm:h-8 sm:w-8 dark:hover:bg-gray-800 dark:hover:text-ink-dark"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-400 transition-colors duration-150 hover:bg-gray-100 hover:text-ink-light dark:hover:bg-gray-800 dark:hover:text-ink-dark"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>

@@ -1,6 +1,11 @@
 /**
  * Deterministic seed data for the UpvoteEngine storage engine.
  *
+ * Everything defined here — users ("mock makers"), products, comments and
+ * upvote counts — is fabricated demo content, not a real community. Every
+ * surface that shows it carries a visible demo-data disclosure (CONTENT-001)
+ * so a first-time visitor cannot mistake this sample for a live community.
+ *
  * The seed is generated relative to "now" so that the daily buckets ("Today",
  * "Yesterday", three days ago) are always populated on a fresh install, no
  * matter when the app is first opened. Launch timestamps are clamped so that a
@@ -652,6 +657,17 @@ export const initialProducts: Product[] = seedProducts.map((product) => {
     updatedAt: featuredAt,
   };
 });
+
+/**
+ * Slug lookup for the server-rendered `/posts/[slug]` route (UI-001): the
+ * seeded catalog is the only product set the server can vouch for, so any
+ * other slug must answer HTTP 404 instead of a 200 soft-404. Launches the
+ * visitor submitted locally exist only in the browser store and are recovered
+ * client-side from the route's not-found boundary.
+ */
+export function isSeedProductSlug(slug: string): boolean {
+  return seedProducts.some((product) => product.slug === slug);
+}
 
 export const initialComments: Comment[] = seedComments.map((comment) => {
   const productId = seedProductId(comment.productSlug);
